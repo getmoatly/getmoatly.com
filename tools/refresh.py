@@ -99,6 +99,21 @@ def gross_margin_display(v):
     return pct(v)
 
 
+def ratio_display(v):
+    """
+    ROIC and FCF yield both divide by a denominator that can go negative or
+    near zero — invested capital for a company with negative equity, for
+    instance. VeriSign came through at -61876.4% and Federal Realty at 480.3%.
+    Those are artifacts of the denominator, not facts about the business, so
+    anything beyond +/-200% reads as N/A rather than being published.
+    Legitimate values sit well inside that band: the highest real ROIC in the
+    universe is Domino's at 60.7%.
+    """
+    if v is None or abs(float(v)) > 2.0:
+        return NA
+    return pct(v)
+
+
 def mult(v, dp=1):
     return NA if v is None else f"{float(v):.{dp}f}x"
 
@@ -233,10 +248,10 @@ def refresh_page(slug):
         ("Price", money(row["price_at_scoring"])),
         ("Market cap", mcap(row["market_cap"])),
         ("P/E ratio", mult(row["pe_ratio"])),
-        ("Return on invested capital", pct(row["roic"])),
+        ("Return on invested capital", ratio_display(row["roic"])),
         ("Gross margin", gross_margin_display(row["gross_margin"])),
         ("Debt to equity", mult(row["debt_to_equity"], 2)),
-        ("Free cash flow yield", pct(row["fcf_yield"])),
+        ("Free cash flow yield", ratio_display(row["fcf_yield"])),
         ("Growth rate used", pct(row["growth_used"])),
         ("Growth rate measured", pct(row["growth_computed"])),
         ("Exit multiple assumed", mult(row["future_pe_used"])),

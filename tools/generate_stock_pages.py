@@ -109,6 +109,18 @@ def pct(v, places=1):
     return "N/A" if v is None else f"{float(v)*100:.{places}f}%"
 
 
+def ratio_display(v):
+    """
+    Mirror of ratio_display() in refresh.py — keep the two in step. ROIC and
+    FCF yield divide by a denominator that can go negative or near zero, so
+    anything beyond +/-200% is a denominator artifact (VeriSign came through
+    at -61876.4%) and reads as N/A instead of being published.
+    """
+    if v is None or abs(float(v)) > 2.0:
+        return "N/A"
+    return pct(v)
+
+
 def mult(v, places=1):
     return "N/A" if v is None else f"{float(v):.{places}f}x"
 
@@ -163,7 +175,7 @@ def para_business(r):
     ])
 
     bits = []
-    if roic is not None:
+    if roic is not None and abs(float(roic)) <= 2.0:
         bits.append(f"a return on invested capital of {pct(roic)}")
     if gm is not None:
         bits.append(f"a gross margin of {pct(gm)}")
@@ -392,10 +404,10 @@ def build_page(r, rows):
 <tr><td>Price</td><td class="n">{money(r.get('price_at_scoring'))}</td></tr>
 <tr><td>Market cap</td><td class="n">{cap(r.get('market_cap'))}</td></tr>
 <tr><td>P/E ratio</td><td class="n">{mult(r.get('pe_ratio'))}</td></tr>
-<tr><td>Return on invested capital</td><td class="n">{pct(r.get('roic'))}</td></tr>
+<tr><td>Return on invested capital</td><td class="n">{ratio_display(r.get("roic"))}</td></tr>
 <tr><td>Gross margin</td><td class="n">{pct(r.get('gross_margin'))}</td></tr>
 <tr><td>Debt to equity</td><td class="n">{mult(r.get('debt_to_equity'), 2)}</td></tr>
-<tr><td>Free cash flow yield</td><td class="n">{pct(r.get('fcf_yield'))}</td></tr>
+<tr><td>Free cash flow yield</td><td class="n">{ratio_display(r.get("fcf_yield"))}</td></tr>
 <tr><td>Growth rate used</td><td class="n">{pct(r.get('growth_used'))}</td></tr>
 <tr><td>Growth rate measured</td><td class="n">{pct(r.get('growth_computed'))}</td></tr>
 <tr><td>Exit multiple assumed</td><td class="n">{mult(r.get('future_pe_used'))}</td></tr>
