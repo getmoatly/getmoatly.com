@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://getmoatly.com/</loc><lastmod>2026-11-11</lastmod></url>
-  <url><loc>https://getmoatly.com/about.html</loc><lastmod>2026-11-11</lastmod></url>
-  <url><loc>https://getmoatly.com/faq.html</loc><lastmod>2026-11-11</lastmod></url>
-  <url><loc>https://getmoatly.com/stocks.html</loc><lastmod>2026-11-11</lastmod></url>
-  <url><loc>https://getmoatly.com/privacy.html</loc><lastmod>2026-11-11</lastmod></url>
-  <url><loc>https://getmoatly.com/terms.html</loc><lastmod>2026-11-11</lastmod></url>
-  <url><loc>https://getmoatly.com/delete-account.html</loc><lastmod>2026-11-11</lastmod></url>
+  <url><loc>https://getmoatly.com/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/about.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/faq.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/stocks.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/privacy.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/terms.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/delete-account.html</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/a/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/aapl/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/abbv/</loc><lastmod>2026-12-14</lastmod></url>
@@ -22,7 +22,6 @@
   <url><loc>https://getmoatly.com/stock/adp/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/adsk/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/aebi/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://getmoatly.com/stock/aep/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/aer/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/aes/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/afrm/</loc><lastmod>2026-12-14</lastmod></url>
@@ -106,6 +105,7 @@
   <url><loc>https://getmoatly.com/stock/bny/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/br/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/brc/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/stock/brk-b/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/bro/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/bsx/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/btg/</loc><lastmod>2026-12-14</lastmod></url>
@@ -125,6 +125,7 @@
   <url><loc>https://getmoatly.com/stock/cava/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/cb/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/cboe/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/stock/cbre/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/cbre/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/ccc/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/ccep/</loc><lastmod>2026-12-14</lastmod></url>
@@ -171,6 +172,7 @@
   <url><loc>https://getmoatly.com/stock/cpb/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/cprt/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/cpt/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/stock/crh/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/crl/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/crm/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/crox/</loc><lastmod>2026-12-14</lastmod></url>
@@ -260,7 +262,6 @@
   <url><loc>https://getmoatly.com/stock/flex/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/fnd/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/fnf/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://getmoatly.com/stock/fnma/</loc><lastmod>2026-11-11</lastmod></url>
   <url><loc>https://getmoatly.com/stock/four/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/fox/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/foxa/</loc><lastmod>2026-12-14</lastmod></url>
@@ -317,7 +318,6 @@
   <url><loc>https://getmoatly.com/stock/hona/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/hood/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/hpe/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://getmoatly.com/stock/hpq/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/hrl/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/hsic/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/hst/</loc><lastmod>2026-12-14</lastmod></url>
@@ -350,9 +350,11 @@
   <url><loc>https://getmoatly.com/stock/it/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/itrn/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/itw/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/stock/j/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/jazz/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/jbht/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/jbl/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/stock/jbs/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/jbtm/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/jci/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/jef/</loc><lastmod>2026-12-14</lastmod></url>
@@ -555,7 +557,6 @@
   <url><loc>https://getmoatly.com/stock/rprx/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/rsg/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/rtx/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://getmoatly.com/stock/ryaay/</loc><lastmod>2026-11-11</lastmod></url>
   <url><loc>https://getmoatly.com/stock/ryan/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/saro/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/sbac/</loc><lastmod>2026-12-14</lastmod></url>
@@ -583,7 +584,6 @@
   <url><loc>https://getmoatly.com/stock/so/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/sols/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/solv/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://getmoatly.com/stock/spb/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/spg/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/spgi/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/spnt/</loc><lastmod>2026-12-14</lastmod></url>
@@ -606,6 +606,7 @@
   <url><loc>https://getmoatly.com/stock/syy/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/tap/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/tdg/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://getmoatly.com/stock/tdw/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/tdy/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/tech/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/tel/</loc><lastmod>2026-12-14</lastmod></url>
@@ -654,7 +655,6 @@
   <url><loc>https://getmoatly.com/stock/unh/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/unm/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/unp/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://getmoatly.com/stock/unty/</loc><lastmod>2026-11-11</lastmod></url>
   <url><loc>https://getmoatly.com/stock/ups/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/uri/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://getmoatly.com/stock/usb/</loc><lastmod>2026-12-14</lastmod></url>
