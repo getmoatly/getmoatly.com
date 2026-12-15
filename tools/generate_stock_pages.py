@@ -49,6 +49,26 @@ ROOT = os.path.dirname(HERE)
 DRY = "--dry-run" in sys.argv
 OVERWRITE = "--overwrite" in sys.argv
 
+def load_sectors():
+    """
+    scores.json carries `industry` (FMP's ~125 fine-grained labels) but no
+    `sector`. write_index groups by sector, so without this map every company
+    lands under "Other" and the hub page loses its 11 sections — which is what
+    happened on 2026-12-14. The map was recovered from the last correctly
+    grouped stocks.html and lives in sectors.json so it can be edited when a
+    new industry label appears. An unmapped industry still falls back to
+    "Other", so a gap degrades one company rather than the whole page.
+    """
+    path = os.path.join(HERE, "sectors.json")
+    if not os.path.exists(path):
+        print("  sectors.json: not found — every company will group as Other")
+        return {}
+    with open(path) as f:
+        return json.load(f)
+
+
+SECTORS = load_sectors()
+
 APP_STORE = "https://apps.apple.com/us/app/moatly/id6768135444"
 PLAY_STORE = "https://play.google.com/store/apps/details?id=com.getmoatly.app"
 SUBSTACK = "https://tirthal.substack.com/subscribe"
@@ -466,7 +486,10 @@ def write_index(rows):
 
     by_sector = {}
     for r in rows:
-        by_sector.setdefault(r.get("sector") or "Other", []).append(r)
+        sector = (r.get("sector")
+                  or SECTORS.get(r.get("industry"))
+                  or "Other")
+        by_sector.setdefault(sector, []).append(r)
 
     out = []
     for sector in sorted(by_sector):
@@ -526,6 +549,20 @@ def write_sitemap(slugs):
 def main():
     with open(os.path.join(HERE, "scores.json")) as f:
         rows = json.load(f)
+
+    # scores.json arrived with CBRE twice on 2026-12-14 — identical rows, same
+    # scored_at. A duplicate writes the same page twice harmlessly but lists the
+    # company twice on the hub and inflates the count, so keep the newest row
+    # per ticker and say so rather than publishing the duplicate.
+    seen = {}
+    for r in rows:
+        t = r.get("ticker")
+        if t not in seen or (r.get("scored_at") or "") >= (seen[t].get("scored_at") or ""):
+            seen[t] = r
+    if len(seen) != len(rows):
+        dupes = len(rows) - len(seen)
+        print(f"  {dupes} duplicate ticker row(s) in scores.json, keeping newest each")
+    rows = list(seen.values())
 
     full = [r for r in rows if r.get("valuation_state") == "full"]
     partial = [r for r in rows if r.get("valuation_state") != "full"]
