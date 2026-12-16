@@ -145,6 +145,31 @@ def mult(v, places=1):
     return "N/A" if v is None else f"{float(v):.{places}f}x"
 
 
+def answer_sentence(r):
+    """The direct answer the page's own H1 asks for, in 40-60 words.
+
+    The H1 asks "what is it worth?" and the first ninety words below it used to
+    be card labels - "Moat 43 Durability of advantage Management 93 ..." - which
+    read as a layout to a person and as nothing quotable to a model. SEO audit
+    finding g_answer_first. The answer leads; context and caveats follow it.
+    """
+    name = (r.get("company_name") or r["ticker"]).strip()
+    px, iv, buy = r.get("price_at_scoring"), r.get("sticker_price"), r.get("buy_price")
+    if not px or not buy:
+        return ""
+    px, buy = float(px), float(buy)
+    iv = float(iv) if iv else None
+    lead = (f"{esc(name)} is worth {money(iv)} a share on Moatly's estimate."
+            if iv else f"{esc(name)} is scored from its reported financials.")
+    if px <= buy:
+        gap, where = (buy - px) / buy * 100, "sits {:.0f}% below it, inside the zone"
+    else:
+        gap, where = (px - buy) / buy * 100, "trades {:.0f}% above it"
+    return (lead + " The value zone \u2014 the highest of three independent buy-price "
+            f"anchors \u2014 starts at {money(buy)}, and at {money(px)} the stock "
+            + where.format(gap) + ".")
+
+
 def esc(s):
     return (str(s).replace("&", "&amp;").replace("<", "&lt;")
             .replace(">", "&gt;").replace('"', "&quot;").replace("'", "&#x27;"))
@@ -415,6 +440,7 @@ analytics.init({{
 <h1>{esc(name)} <em>({esc(t)})</em> — what is it worth?</h1>
 <div class="meta">{money(r.get('price_at_scoring'))} &middot; {cap(r.get('market_cap'))} market cap &middot; {esc(r.get('industry') or '')}</div>
 <div class="asof">Scored from reported financial statements. Data as of {asof}.</div>
+<p class="answer">{answer_sentence(r)}</p>
 <div class="scores">
 <div class="sc"><div class="sc-l">Moat</div><div class="sc-v{score_class(mo)}">{mo}</div><div class="sc-n">Durability of advantage</div></div>
 <div class="sc"><div class="sc-l">Management</div><div class="sc-v{score_class(mg)}">{mg}</div><div class="sc-n">Returns and capital use</div></div>
@@ -530,8 +556,10 @@ def write_index(rows):
 
     # The count in the intro and the meta description.
     n = len(rows)
-    s = re.sub(r"\b\d+ companies, each scored",
-               f"{n} companies, each scored", s)
+    # Wording changed for SEO finding g_answer_first; the count still has to
+    # track the universe, so this matches the new intro sentence.
+    s = re.sub(r"scores \d+ US-listed companies",
+               f"scores {n} US-listed companies", s)
     s = re.sub(r"margin of safety scores for \d+ companies",
                f"margin of safety scores for {n} companies", s)
 
