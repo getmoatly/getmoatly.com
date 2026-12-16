@@ -145,6 +145,52 @@ def mult(v, places=1):
     return "N/A" if v is None else f"{float(v):.{places}f}x"
 
 
+TITLE_SUFFIXES = [
+    r",? Class [A-C] Common Stock$", r",? Common Stock$", r",? Inc\.?$",
+    r",? Incorporated$", r",? Corporation$", r",? Corp\.?$", r",? Company$",
+    r",? Co\.?$", r",? Ltd\.?$", r",? Limited$", r",? plc$", r",? PLC$",
+    r",? N\.V\.?$", r",? S\.A\.?$", r",? Holdings?$", r",? Holding Company$",
+    r",? Group$", r" & Co\.?$",
+]
+
+
+def short_name(n):
+    """Trim corporate suffixes for the title.
+
+    "CoreWeave, Inc. Class A Common Stock" is 36 characters of which 9 identify
+    the company; the rest spends title budget on words nobody searches.
+    """
+    n = (n or "").strip()
+    changed = True
+    while changed:
+        changed = False
+        for suf in TITLE_SUFFIXES:
+            m = re.search(suf, n)
+            if m and len(n) - len(m.group(0)) >= 3:
+                n = n[:m.start()].rstrip(" ,")
+                changed = True
+    return n
+
+
+def page_title(name, ticker):
+    """A unique rendered title of 30-60 characters. SEO audit finding c_title.
+
+    The old pattern - "<name> (<T>) intrinsic value, moat score and buy price |
+    Moatly" - ran to a median of 74 characters and a maximum of 95, so search
+    results truncated it and the distinguishing part fell off the end. This
+    steps down through shorter forms rather than truncating silently, which is
+    what the finding's step 3 asks for.
+    """
+    n = short_name(name) or ticker
+    for body in (f"{n} ({ticker}) intrinsic value",
+                 f"{n} ({ticker}) value",
+                 f"{ticker} intrinsic value and moat score"):
+        t = f"{body} | Moatly"
+        if 30 <= len(t) <= 60:
+            return t
+    return f"{ticker} intrinsic value and moat score | Moatly"
+
+
 def answer_sentence(r):
     """The direct answer the page's own H1 asks for, in 40-60 words.
 
@@ -373,7 +419,7 @@ def build_page(r, rows):
     mo, mg, mos = r.get("moat_score"), r.get("mgmt_score"), r.get("mos_score")
     asof = str(r.get("scored_at") or "")[:10]
 
-    title = f"{name} ({t}) intrinsic value, moat score and buy price | Moatly"
+    title = page_title(name, t)
     desc = (f"What is {name} ({t}) worth? Moat {mo}, management {mg}, "
             f"margin of safety {mos}. Buy price and intrinsic value from ten "
             f"years of financial statements.")
