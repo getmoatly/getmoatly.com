@@ -1,0 +1,19 @@
+# Response headers — SEO audit finding t_security_headers.
+#
+# INERT ON GITHUB PAGES. GitHub Pages cannot send custom response headers on
+# any route, so nothing in this file takes effect today. It is here so that
+# moving the site to Cloudflare Pages or Netlify — both of which read this
+# exact format from the repository root — turns the headers on with no further
+# work. If instead Cloudflare is placed in front of GitHub Pages as a proxy,
+# translate these into a Transform Rule; the values are the same.
+#
+# Every source below was derived from what the site actually loads, not from a
+# template. Changing what the pages load means changing this file, or the
+# policy starts blocking the site's own resources.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://in.heycatch.ai https://a30954e1.sibforms.com https://zpzhhrortlmwigsbpwio.supabase.co; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
