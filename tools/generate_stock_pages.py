@@ -381,6 +381,20 @@ def build_page(r, rows):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Poppins:wght@600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/stock/stock.css">
+<!-- HeyCatch analytics. No build step on this site, so the SDK loads as an
+     ES module from esm.sh with the version pinned: an unpinned URL re-resolves
+     on every page load. requestBatching is off because every navigation here is
+     a full page load, and a held batch leaves with the visitor. The project key
+     is publishable by design and belongs in the page source. -->
+<script type="module">
+import {{ analytics }} from 'https://esm.sh/@heycatch/sdk@0.8.6';
+analytics.init({{
+  projectKey: 'hck_pk_N7UH61iorg9c6FDk3tz284Z23oR1L286',
+  site: 'landing',
+  requestBatching: false,
+  install: {{ framework: 'web', agent: 'claude-code' }},
+}});
+</script>
 </head>
 <body>
 <nav>

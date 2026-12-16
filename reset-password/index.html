@@ -43,6 +43,20 @@
     border-radius:50%;animation:spin .8s linear infinite;margin:18px auto 0;}
   @keyframes spin{to{transform:rotate(360deg);}}
 </style>
+<!-- HeyCatch analytics. No build step on this site, so the SDK loads as an
+     ES module from esm.sh with the version pinned: an unpinned URL re-resolves
+     on every page load. requestBatching is off because every navigation here is
+     a full page load, and a held batch leaves with the visitor. The project key
+     is publishable by design and belongs in the page source. -->
+<script type="module">
+import { analytics } from 'https://esm.sh/@heycatch/sdk@0.8.6';
+analytics.init({
+  projectKey: 'hck_pk_N7UH61iorg9c6FDk3tz284Z23oR1L286',
+  site: 'landing',
+  requestBatching: false,
+  install: { framework: 'web', agent: 'claude-code' },
+});
+</script>
 </head>
 <body>
 <div class="card">
