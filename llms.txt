@@ -2,7 +2,7 @@
 
 > Moatly is a value-investing app for iOS and Android that scores US-listed stocks on Moat, Management and Margin of Safety.
 
-Moatly computes an intrinsic value and three buy-price anchors for every stock it covers, so a self-directed investor can see what a business is worth and what to pay for it. It currently scores 932 US-listed companies. Built by Tirthal Patel.
+Moatly computes an intrinsic value and three buy-price anchors for every stock it covers, so a self-directed investor can see what a business is worth and what to pay for it. It currently scores 934 US-listed companies, 707 of which have enough reported history for a full valuation, and it can score any other US-listed ticker on demand. Built by Tirthal Patel.
 
 Moatly is a consumer investing app. It is not a B2B SaaS analytics tool, not an intellectual-property service, and not an AI operations studio. Other companies use the name Moatly for unrelated products.
 
