@@ -276,6 +276,48 @@ def answer_sentence(r):
             + where.format(gap) + ".")
 
 
+def possessive(n):
+    """"Ross Stores" -> "Ross Stores'", "Reddit" -> "Reddit's"."""
+    return n + ("'" if n.endswith(("s", "S")) else "'s")
+
+
+def key_figures_lead(r):
+    """
+    Direct answer under the key-figures question — SEO finding
+    c_question_headings asks for the answer in the first sentence under the
+    heading, not the table alone. Every figure here runs through the same
+    display helpers as the table, so a company whose ROIC is a denominator
+    artifact gets a shorter sentence rather than a contradiction.
+    """
+    s = short_name(r["company_name"])
+    out = (f"{s} trades at {money(r.get('price_at_scoring'))} on a market "
+           f"capitalisation of {cap(r.get('market_cap'))}.")
+    pe = mult(r.get("pe_ratio")) if r.get("pe_ratio") is not None else NA
+    roic = ratio_display(r.get("roic"))
+    if pe != NA and roic != NA:
+        out += (f" It earns a return on invested capital of {roic} and changes "
+                f"hands at {pe} earnings.")
+    elif roic != NA:
+        out += f" It earns a return on invested capital of {roic}."
+    elif pe != NA:
+        out += f" It changes hands at {pe} earnings."
+    return out
+
+
+def peers_lead(r, rows):
+    """Direct answer under the peer-comparison question."""
+    peers = peers_for(r, rows)
+    if not peers:
+        return ""
+    s = short_name(r["company_name"])
+    ind = r.get("industry") or "the same industry"
+    one = len(peers) == 1
+    return (f"{'The company' if one else 'These are the %d companies' % len(peers)} "
+            f"closest to {s} by market capitalisation in {ind}, "
+            f"with the moat score and buy price Moatly gives "
+            f"{'it' if one else 'each'}.")
+
+
 MOAT_WINDOWS = (("moat_10y", "Ten years"), ("moat_7y", "Seven years"),
                 ("moat_5y", "Five years"), ("moat_3y", "Three years"))
 
@@ -307,8 +349,9 @@ def moat_window_block(r):
         trend = (f"The score holds steady across all four lookbacks "
                  f"({ten} on the ten-year window, {three} on the three), which is what a "
                  f"durable advantage looks like.")
+    who = esc(possessive(short_name(r["company_name"])))
     return f"""
-<h2>Moat over time</h2>
+<h2>Is {who} moat getting stronger or weaker?</h2>
 <p>{trend}</p>
 <table><tbody>
 <tr><td><strong>Lookback</strong></td><td class="n"><strong>Moat score</strong></td></tr>
@@ -373,9 +416,34 @@ def history_block(r):
         lines.append(f"At the current rate of free cash flow the purchase price comes "
                      f"back in {pb.lower()}.")
 
+    if not lines:
+        # Bloom Energy, Chime, Equity Residential and MongoDB clamp out of every
+        # comparison at once — P/E past 100x, best margin past 100%, payback at
+        # the ceiling — which left the question asked and unanswered. Answer it
+        # from whatever survived rather than dropping the reader into a table.
+        s = short_name(r["company_name"])
+        kept = []
+        if r.get("pb_ratio") is not None and 0 < float(r["pb_ratio"]) <= 100:
+            kept.append(f"{mult(r.get('pb_ratio'), 2)} book value")
+        if payback_display(r.get("payback_years")) == "More than 10 years":
+            kept.append("more than ten years of free cash flow to pay back the "
+                        "purchase price")
+        elif payback_display(r.get("payback_years")) != NA:
+            kept.append(f"{payback_display(r.get('payback_years')).lower()} of free "
+                        f"cash flow to pay back the purchase price")
+        if kept:
+            lines.append(f"Earnings and margin both come through distorted for "
+                         f"{s}, so neither says much about the price. What is "
+                         f"left is {' and '.join(kept)}.")
+        else:
+            lines.append(f"The comparisons against {possessive(s)} own past all "
+                         f"come through distorted here, so the figures below are "
+                         f"shown without them.")
+
     prose = "".join(f"<p>{esc(x)}</p>" for x in lines)
+    who = esc(short_name(r["company_name"]))
     return f"""
-<h2>Priced against its own history</h2>
+<h2>Is {who} cheap against its own history?</h2>
 {prose}
 <table><tbody>
 {"".join(rows)}
@@ -672,7 +740,8 @@ analytics.init({{
 <p>{esc(para_price(r))}</p>
 <p>{esc(para_verdict(r))}</p>
 </div>
-<h2>Key figures</h2>
+<h2>What are {esc(possessive(short_name(name)))} key figures?</h2>
+<p>{esc(key_figures_lead(r))}</p>
 <table><tbody>
 <tr><td>Price</td><td class="n">{money(r.get('price_at_scoring'))}</td></tr>
 <tr><td>Market cap</td><td class="n">{cap(r.get('market_cap'))}</td></tr>
@@ -686,7 +755,8 @@ analytics.init({{
 <tr><td>Exit multiple assumed</td><td class="n">{mult(r.get('future_pe_used'))}</td></tr>
 </tbody></table>
 {moat_window_block(r)}{history_block(r)}
-<h2>How it compares</h2>
+<h2>How does {esc(short_name(name))} compare with its peers?</h2>
+<p>{esc(peers_lead(r, rows))}</p>
 <table><tbody>
 <tr><td><strong>Company</strong></td><td class="n"><strong>Moat</strong></td><td class="n"><strong>Buy price</strong></td></tr>
 {peer_rows}
@@ -697,7 +767,7 @@ analytics.init({{
 <p>Subscribe to our Substack for deeper insights on value plays.</p>
 <a class="btn" href="{SUBSTACK}">Subscribe free</a>
 </div>
-<h2>Run your own assumptions</h2>
+<h2>Can I change these assumptions?</h2>
 <p>Every number above is built on assumptions that can be changed. In Moatly you can move the growth rate, the exit multiple and the margin of safety and watch every figure recalculate, so you are testing your own view of {esc(name)} rather than accepting ours.</p>
 <p>{STORE_CTA}</p>
 <div class="disc">Not investment advice. Estimates only, built on stated assumptions that could be wrong. Figures are drawn from reported financial statements and were current as of the date shown. Do your own research.</div>
@@ -748,7 +818,13 @@ def write_index(rows):
     for sector in sorted(by_sector):
         items = sorted(by_sector[sector],
                        key=lambda r: -float(r.get("market_cap") or 0))
-        out.append(f"<h2>{esc(sector)}</h2>")
+        # SEO finding c_question_headings: a sector name is not what anyone
+        # types. The question is, and the sentence under it answers it directly
+        # with the count and the ordering rather than leaving the grid to speak.
+        out.append(f"<h2>Which {esc(sector)} stocks does Moatly score?</h2>")
+        out.append(f"<p>Moatly scores {len(items)} {esc(sector)} "
+                   f"{'company' if len(items) == 1 else 'companies'}, "
+                   f"largest by market capitalisation first.</p>")
         out.append('<div class="idx">')
         for r in items:
             out.append(f'<a href="/stock/{slug_for(r["ticker"])}/">'
