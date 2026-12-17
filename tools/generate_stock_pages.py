@@ -356,10 +356,11 @@ def peers_lead(r, rows):
     s = short_name(r["company_name"])
     ind = r.get("industry") or "the same industry"
     one = len(peers) == 1
-    return (f"{'The company' if one else 'These are the %d companies' % len(peers)} "
-            f"closest to {s} by market capitalisation in {ind}, "
+    return (f"{s} is set here against the "
+            f"{'one company' if one else '%d companies' % len(peers)} "
+            f"nearest its market capitalisation in {ind}, "
             f"with the moat score and buy price Moatly gives "
-            f"{'it' if one else 'each'}.")
+            f"{'that company' if one else 'each'}.")
 
 
 MOAT_WINDOWS = (("moat_10y", "Ten years"), ("moat_7y", "Seven years"),
@@ -382,15 +383,18 @@ def moat_window_block(r):
     three = r.get("moat_3y")
     gap = three - ten
     if gap >= 15:
-        trend = (f"The moat scores higher on the last three years ({three}) than "
+        trend = (f"{short_name(r['company_name'])} scores higher for moat on the "
+                 f"last three years ({three}) than "
                  f"on the ten-year window ({ten}), so whatever advantage it has is a "
                  f"recent development rather than a long record.")
     elif gap <= -15:
-        trend = (f"The moat scores lower on the last three years ({three}) than "
+        trend = (f"{short_name(r['company_name'])} scores lower for moat on the "
+                 f"last three years ({three}) than "
                  f"on the ten-year window ({ten}), so the longer window is better than "
                  f"the recent one — the advantage is eroding, not building.")
     else:
-        trend = (f"The score holds steady across all four lookbacks "
+        trend = (f"{possessive(short_name(r['company_name']))} moat score holds "
+                 f"steady across all four lookbacks "
                  f"({ten} on the ten-year window, {three} on the three), which is what a "
                  f"durable advantage looks like.")
     who = esc(possessive(short_name(r["company_name"])))
@@ -413,6 +417,9 @@ def history_block(r):
     """
     pe_now, pe_med = r.get("pe_ratio"), r.get("pe_median_10y")
     nm_now, nm_max = r.get("net_margin"), r.get("net_margin_max_10y")
+    # Every line below renders as its own <p>, so each has to name the company
+    # rather than lean on the heading above it — SEO finding g_self_contained.
+    s_nm = short_name(r["company_name"])
     rows = []
     if pe_display(pe_med) != NA and pe_display(pe_now) != NA:
         rows.append(f'<tr><td>P/E today</td><td class="n">{pe_display(pe_now)}</td></tr>')
@@ -431,34 +438,34 @@ def history_block(r):
     lines = []
     if pe_display(pe_med) != NA and pe_display(pe_now) != NA:
         if pe_now < pe_med * 0.85:
-            lines.append(f"The shares change hands at {mult(pe_now)} earnings against "
+            lines.append(f"{s_nm} changes hands at {mult(pe_now)} earnings against "
                          f"a median of {mult(pe_med)} across its record, so the market is "
-                         f"paying less for this business than it usually has.")
+                         f"paying less for the business than it usually has.")
         elif pe_now > pe_med * 1.15:
-            lines.append(f"The shares change hands at {mult(pe_now)} earnings against "
+            lines.append(f"{s_nm} changes hands at {mult(pe_now)} earnings against "
                          f"a median of {mult(pe_med)} across its record, so the market is "
-                         f"paying more for this business than it usually has.")
+                         f"paying more for the business than it usually has.")
         else:
-            lines.append(f"At {mult(pe_now)} earnings the shares sit close to their "
+            lines.append(f"At {mult(pe_now)} earnings {s_nm} sits close to its "
                          f"median on record of {mult(pe_med)} — the market is paying "
-                         f"about what it normally pays.")
+                         f"about what it normally pays for the business.")
     if margin_display(nm_now) != NA and margin_display(nm_max) != NA and nm_max > 0:
         share = nm_now / nm_max
         if share >= 0.95:
-            lines.append(f"Net margin of {pct(nm_now)} is at or near the best this "
-                         f"company has on record.")
+            lines.append(f"{possessive(s_nm)} net margin of {pct(nm_now)} is at or "
+                         f"near the best the company has on record.")
         elif share >= 0.6:
-            lines.append(f"Net margin of {pct(nm_now)} runs below the {pct(nm_max)} "
-                         f"it reached at its best, so there is room to recover without "
-                         f"doing anything it has not done before.")
+            lines.append(f"{possessive(s_nm)} net margin of {pct(nm_now)} runs below "
+                         f"the {pct(nm_max)} the company reached at its best, so there is "
+                         f"room to recover without doing anything it has not done before.")
         else:
-            lines.append(f"Net margin of {pct(nm_now)} is well short of the {pct(nm_max)} "
-                         f"it once earned, which is either a business that has changed "
-                         f"or a cycle it has not yet come out of.")
+            lines.append(f"{possessive(s_nm)} net margin of {pct(nm_now)} is well short "
+                         f"of the {pct(nm_max)} the company once earned, which is either a "
+                         f"business that has changed or a cycle it has not yet come out of.")
     pb = payback_display(r.get("payback_years"))
     if pb not in (NA, "More than 10 years"):
-        lines.append(f"At the current rate of free cash flow the purchase price comes "
-                     f"back in {pb.lower()}.")
+        lines.append(f"At {possessive(s_nm)} current rate of free cash flow the "
+                     f"purchase price comes back in {pb.lower()}.")
 
     if not lines:
         # Bloom Energy, Chime, Equity Residential and MongoDB clamp out of every
@@ -588,10 +595,13 @@ def para_price(r):
     gu, gc = r.get("growth_used"), r.get("growth_computed")
     pe = r.get("future_pe_used")
 
+    nm = short_name(r["company_name"])
     s = pick(t, "price", [
-        "The price anchors are built on deliberately conservative assumptions.",
-        "Three independent anchors set the price worth paying.",
-        "The valuation runs on assumptions chosen to understate rather than flatter.",
+        f"{possessive(nm)} price anchors are built on deliberately conservative "
+        f"assumptions.",
+        f"Three independent anchors set the price worth paying for {nm}.",
+        f"Moatly's valuation of {nm} runs on assumptions chosen to understate "
+        f"rather than flatter.",
     ])
 
     if gu is not None and gc is not None and float(gc) > float(gu) + 0.001:
