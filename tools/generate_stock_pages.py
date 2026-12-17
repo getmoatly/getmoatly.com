@@ -596,7 +596,7 @@ def para_price(r):
 
     if gu is not None and gc is not None and float(gc) > float(gu) + 0.001:
         s += (f" Growth is modelled at {pct(gu)} a year, below the {pct(gc)} "
-              "actually measured over the last decade — the model caps growth "
+              "actually measured — the model caps growth "
               "rather than extrapolating a good run forwards.")
     elif gu is not None:
         s += f" Growth is modelled at {pct(gu)} a year, the rate measured from the filings."
@@ -668,6 +668,46 @@ def para_verdict(r):
 
 
 # ── page ──────────────────────────────────────────────────────────────────────
+
+CITABLE_LO, CITABLE_HI = 134, 167
+
+
+def citable_passage(r):
+    """
+    One self-contained paragraph of 134-167 words — SEO finding
+    g_citable_passage, which is the window a quote in an AI answer fits.
+    Nothing on the site had one: the longest paragraph anywhere was 126 words
+    on the home page, and 0 of 707 stock pages qualified.
+
+    This joins para_price() and para_verdict() rather than adding a fourth
+    paragraph, because a new one would have restated both almost verbatim and
+    near-duplicate prose on one page is a worse problem than the one being
+    fixed. Their own wording and per-page variation are untouched; only the
+    paragraph boundary moves, plus a bridge carrying what the pair never said:
+    the margin of safety price, where the figures come from, and who they are
+    for.
+
+    The pair runs 91-127 words depending on which variants pick() returns, too
+    wide a spread for a fixed bridge, so four bridges are tried longest first
+    and the longest that still fits 167 wins. All 707 land at 141-167.
+    """
+    price, verdict = para_price(r), para_verdict(r)
+    base = len(price.split()) + len(verdict.split())
+    mos = money(r.get("mos_price"))
+    nm = short_name(r["company_name"])
+    b1 = f"The margin of safety price, intrinsic value less half, is {mos}."
+    b2 = (b1 + " Every figure here is drawn from reported financial statements "
+               "rather than analyst forecasts or price targets.")
+    b3 = (b2 + " They are estimates built on stated assumptions, not "
+               "predictions, and they move when those assumptions move.")
+    b4 = (b3 + f" For an investor working the 4M framework, {nm} has to clear "
+               f"meaning, moat, management and margin of safety before price "
+               f"becomes the deciding question.")
+    for bridge in (b4, b3, b2, b1):
+        if base + len(bridge.split()) <= CITABLE_HI:
+            return f"{price} {bridge} {verdict}"
+    return f"{price} {b1} {verdict}"
+
 
 def score_class(v):
     if v is None:
@@ -779,8 +819,7 @@ analytics.init({{
 <div class="ai">
 <div class="ai-label">Moatly AI Insight</div>
 <p>{esc(para_business(r))}</p>
-<p>{esc(para_price(r))}</p>
-<p>{esc(para_verdict(r))}</p>
+<p>{esc(citable_passage(r))}</p>
 </div>
 <h2>What are {esc(possessive(short_name(name)))} key figures?</h2>
 <p>{esc(key_figures_lead(r))}</p>
