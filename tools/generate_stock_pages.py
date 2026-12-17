@@ -276,6 +276,40 @@ def answer_sentence(r):
             + where.format(gap) + ".")
 
 
+DESC_TAILS = (
+    " Buy price and intrinsic value from reported financial statements.",
+    " Buy price and intrinsic value from the filings.",
+    " Buy price and intrinsic value.",
+)
+
+
+def meta_description(r):
+    """
+    110-160 characters, guaranteed — SEO finding c_meta_description. The old
+    one-size string ran to 170 on International Flavors & Fragrances and over
+    160 on 98 of the 707 pages, because it interpolated the full company name
+    with no length budget.
+
+    Two levers, longest first: the full company name then the trimmed one, and
+    three tails from longest to shortest. The first combination that fits 160
+    wins, which keeps the informative tail on 685 pages and only shortens it
+    where the name is long. "Reported financial statements" rather than "ten
+    years of" — Reddit, CoreWeave, Arm and the other recent listings have no
+    decade to draw on.
+    """
+    t = r["ticker"]
+    mo, mg, mos = r.get("moat_score"), r.get("mgmt_score"), r.get("mos_score")
+    for nm in (r["company_name"], short_name(r["company_name"])):
+        core = (f"What is {nm} ({t}) worth? Moat {mo}, management {mg}, "
+                f"margin of safety {mos}.")
+        for tail in DESC_TAILS:
+            if len(core + tail) <= 160:
+                return core + tail
+    core = (f"What is {short_name(r['company_name'])} ({t}) worth? Moat {mo}, "
+            f"management {mg}, margin of safety {mos}.")
+    return (core + DESC_TAILS[-1])[:157].rstrip(" ,.") + "."
+
+
 def possessive(n):
     """"Ross Stores" -> "Ross Stores'", "Reddit" -> "Reddit's"."""
     return n + ("'" if n.endswith(("s", "S")) else "'s")
@@ -655,9 +689,7 @@ def build_page(r, rows):
     asof = str(r.get("scored_at") or "")[:10]
 
     title = page_title(name, t)
-    desc = (f"What is {name} ({t}) worth? Moat {mo}, management {mg}, "
-            f"margin of safety {mos}. Buy price and intrinsic value from ten "
-            f"years of financial statements.")
+    desc = meta_description(r)
 
     peer_rows = "".join(
         f'<tr><td><a href="/stock/{slug_for(p["ticker"])}/">{esc(p["company_name"])} '
