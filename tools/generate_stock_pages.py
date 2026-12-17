@@ -125,8 +125,24 @@ def cap(v):
     return f"${v:,.0f}"
 
 
+NA = "N/A"
+
+
 def pct(v, places=1):
-    return "N/A" if v is None else f"{float(v)*100:.{places}f}%"
+    return NA if v is None else f"{float(v)*100:.{places}f}%"
+
+
+def gross_margin_display(v):
+    """
+    Mirror of gross_margin_display() in refresh.py — keep the two in step.
+    FMP returns grossProfitMargin = 1 for companies that report no cost of
+    revenue line; Mastercard, Booking, Royalty Pharma and Magnum Ice Cream all
+    come through that way. Printing "100.0%" states something the filing does
+    not, so it reads as N/A instead.
+    """
+    if v is None or float(v) >= 0.999:
+        return NA
+    return pct(v)
 
 
 def ratio_display(v):
@@ -137,12 +153,56 @@ def ratio_display(v):
     at -61876.4%) and reads as N/A instead of being published.
     """
     if v is None or abs(float(v)) > 2.0:
-        return "N/A"
+        return NA
     return pct(v)
 
 
 def mult(v, places=1):
-    return "N/A" if v is None else f"{float(v):.{places}f}x"
+    return NA if v is None else f"{float(v):.{places}f}x"
+
+
+def pe_display(v, places=1):
+    """
+    A ten-year median P/E is meant to say what the market usually pays for this
+    business. When a company spent several of those years near break-even the
+    median stops meaning that: HubSpot comes through at 4099.0 and Warby Parker
+    at 1626.1, which are statements about a denominator near zero, not about a
+    typical multiple. Anything past 100x reads as N/A. 667 of the 707 published
+    companies have a usable figure.
+    """
+    if v is None or float(v) > 100 or float(v) <= 0:
+        return NA
+    return mult(v, places)
+
+
+def margin_display(v, places=1):
+    """
+    Net margin is profit over revenue, so it cannot exceed 100%. Eight rows say
+    otherwise (British American Tobacco at 191.8%, Equity Residential at 176.9%)
+    because the year's profit included something that was not revenue. Those
+    read as N/A rather than being published as a margin.
+    """
+    if v is None or abs(float(v)) > 1.0:
+        return NA
+    return pct(v, places)
+
+
+PAYBACK_CAP = 10.1
+
+
+def payback_display(v):
+    """
+    payback_years is capped, not open-ended: 378 of the 707 published companies
+    sit at exactly 10.1, which is the ceiling rather than a measurement. Printing
+    "10.1 years" on more than half the pages would be false precision, so the
+    capped rows say what is actually known — that it is more than ten years.
+    """
+    if v is None:
+        return NA
+    v = float(v)
+    if v >= PAYBACK_CAP:
+        return "More than 10 years"
+    return f"{v:.1f} years"
 
 
 TITLE_SUFFIXES = [
@@ -214,6 +274,113 @@ def answer_sentence(r):
     return (lead + " The value zone \u2014 the highest of three independent buy-price "
             f"anchors \u2014 starts at {money(buy)}, and at {money(px)} the stock "
             + where.format(gap) + ".")
+
+
+MOAT_WINDOWS = (("moat_10y", "Ten years"), ("moat_7y", "Seven years"),
+                ("moat_5y", "Five years"), ("moat_3y", "Three years"))
+
+
+def moat_window_block(r):
+    """
+    The same moat test run over four lookbacks. A company can score well on ten
+    years of history and badly on the last three, or the reverse, and the four
+    figures side by side say which. 931 of 934 scored companies carry all four;
+    the three that do not get no section rather than a row of N/A.
+    """
+    vals = [(label, r.get(key)) for key, label in MOAT_WINDOWS]
+    if any(v is None for _, v in vals):
+        return ""
+    rows = "".join(
+        f'<tr><td>{label}</td><td class="n">{v}</td></tr>' for label, v in vals)
+    ten = r.get("moat_10y")
+    three = r.get("moat_3y")
+    gap = three - ten
+    if gap >= 15:
+        trend = (f"The moat scores higher on the last three years ({three}) than "
+                 f"on the ten-year window ({ten}), so whatever advantage it has is a "
+                 f"recent development rather than a long record.")
+    elif gap <= -15:
+        trend = (f"The moat scores lower on the last three years ({three}) than "
+                 f"on the ten-year window ({ten}), so the longer window is better than "
+                 f"the recent one — the advantage is eroding, not building.")
+    else:
+        trend = (f"The score holds steady across all four lookbacks "
+                 f"({ten} on the ten-year window, {three} on the three), which is what a "
+                 f"durable advantage looks like.")
+    return f"""
+<h2>Moat over time</h2>
+<p>{trend}</p>
+<table><tbody>
+<tr><td><strong>Lookback</strong></td><td class="n"><strong>Moat score</strong></td></tr>
+{rows}
+</tbody></table>
+"""
+
+
+def history_block(r):
+    """
+    Each of these compares the company against its own past rather than against
+    a peer, which is the comparison the rest of the page does not make. Rows
+    whose figure is an artifact drop out individually, so a company with an
+    unusable median P/E still gets the margin and book-value rows.
+    """
+    pe_now, pe_med = r.get("pe_ratio"), r.get("pe_median_10y")
+    nm_now, nm_max = r.get("net_margin"), r.get("net_margin_max_10y")
+    rows = []
+    if pe_display(pe_med) != NA and pe_display(pe_now) != NA:
+        rows.append(f'<tr><td>P/E today</td><td class="n">{pe_display(pe_now)}</td></tr>')
+        rows.append(f'<tr><td>P/E, median on record</td><td class="n">{pe_display(pe_med)}</td></tr>')
+    if margin_display(nm_now) != NA and margin_display(nm_max) != NA:
+        rows.append(f'<tr><td>Net margin today</td><td class="n">{margin_display(nm_now)}</td></tr>')
+        rows.append(f'<tr><td>Net margin, best on record</td><td class="n">{margin_display(nm_max)}</td></tr>')
+    if r.get("pb_ratio") is not None and 0 < float(r["pb_ratio"]) <= 100:
+        rows.append(f'<tr><td>Price to book</td><td class="n">{mult(r.get("pb_ratio"), 2)}</td></tr>')
+    if r.get("payback_years") is not None:
+        rows.append(f'<tr><td>Payback time at current free cash flow</td>'
+                    f'<td class="n">{payback_display(r.get("payback_years"))}</td></tr>')
+    if not rows:
+        return ""
+
+    lines = []
+    if pe_display(pe_med) != NA and pe_display(pe_now) != NA:
+        if pe_now < pe_med * 0.85:
+            lines.append(f"The shares change hands at {mult(pe_now)} earnings against "
+                         f"a median of {mult(pe_med)} across its record, so the market is "
+                         f"paying less for this business than it usually has.")
+        elif pe_now > pe_med * 1.15:
+            lines.append(f"The shares change hands at {mult(pe_now)} earnings against "
+                         f"a median of {mult(pe_med)} across its record, so the market is "
+                         f"paying more for this business than it usually has.")
+        else:
+            lines.append(f"At {mult(pe_now)} earnings the shares sit close to their "
+                         f"median on record of {mult(pe_med)} — the market is paying "
+                         f"about what it normally pays.")
+    if margin_display(nm_now) != NA and margin_display(nm_max) != NA and nm_max > 0:
+        share = nm_now / nm_max
+        if share >= 0.95:
+            lines.append(f"Net margin of {pct(nm_now)} is at or near the best this "
+                         f"company has on record.")
+        elif share >= 0.6:
+            lines.append(f"Net margin of {pct(nm_now)} runs below the {pct(nm_max)} "
+                         f"it reached at its best, so there is room to recover without "
+                         f"doing anything it has not done before.")
+        else:
+            lines.append(f"Net margin of {pct(nm_now)} is well short of the {pct(nm_max)} "
+                         f"it once earned, which is either a business that has changed "
+                         f"or a cycle it has not yet come out of.")
+    pb = payback_display(r.get("payback_years"))
+    if pb not in (NA, "More than 10 years"):
+        lines.append(f"At the current rate of free cash flow the purchase price comes "
+                     f"back in {pb.lower()}.")
+
+    prose = "".join(f"<p>{esc(x)}</p>" for x in lines)
+    return f"""
+<h2>Priced against its own history</h2>
+{prose}
+<table><tbody>
+{"".join(rows)}
+</tbody></table>
+"""
 
 
 def esc(s):
@@ -511,14 +678,14 @@ analytics.init({{
 <tr><td>Market cap</td><td class="n">{cap(r.get('market_cap'))}</td></tr>
 <tr><td>P/E ratio</td><td class="n">{mult(r.get('pe_ratio'))}</td></tr>
 <tr><td>Return on invested capital</td><td class="n">{ratio_display(r.get("roic"))}</td></tr>
-<tr><td>Gross margin</td><td class="n">{pct(r.get('gross_margin'))}</td></tr>
+<tr><td>Gross margin</td><td class="n">{gross_margin_display(r.get('gross_margin'))}</td></tr>
 <tr><td>Debt to equity</td><td class="n">{mult(r.get('debt_to_equity'), 2)}</td></tr>
 <tr><td>Free cash flow yield</td><td class="n">{ratio_display(r.get("fcf_yield"))}</td></tr>
 <tr><td>Growth rate used</td><td class="n">{pct(r.get('growth_used'))}</td></tr>
 <tr><td>Growth rate measured</td><td class="n">{pct(r.get('growth_computed'))}</td></tr>
 <tr><td>Exit multiple assumed</td><td class="n">{mult(r.get('future_pe_used'))}</td></tr>
 </tbody></table>
-
+{moat_window_block(r)}{history_block(r)}
 <h2>How it compares</h2>
 <table><tbody>
 <tr><td><strong>Company</strong></td><td class="n"><strong>Moat</strong></td><td class="n"><strong>Buy price</strong></td></tr>
@@ -598,7 +765,11 @@ def write_index(rows):
     if start < 0 or end < 0:
         print("  stocks.html: anchors not found, left untouched")
         return 0
-    s = s[:start] + block + "\n" + s[end + len("</div>"):]
+    # The anchor we matched on is the </div> that closes .wrap, so the splice
+    # swallows it. Re-emit it, or stocks.html ships with 16 opening divs and 15
+    # closing ones and the footer renders inside the content wrapper. This was
+    # the long-standing unclosed div on the hub page.
+    s = s[:start] + block + "\n</div>" + s[end + len("</div>"):]
 
     # The count in the intro and the meta description.
     n = len(rows)

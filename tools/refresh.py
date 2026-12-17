@@ -114,6 +114,44 @@ def ratio_display(v):
     return pct(v)
 
 
+def pe_display(v, dp=1):
+    """Mirror of pe_display() in generate_stock_pages.py — keep the two in step.
+
+    A median P/E past 100x is a statement about near-zero earnings in some of
+    the years measured, not about what the market usually pays (HubSpot 4099.0,
+    Warby Parker 1626.1), so it reads as N/A.
+    """
+    if v is None or float(v) > 100 or float(v) <= 0:
+        return NA
+    return mult(v, dp)
+
+
+def margin_display(v, dp=1):
+    """Mirror of margin_display() in generate_stock_pages.py.
+
+    Profit over revenue cannot exceed 100%; eight rows say otherwise because
+    the year's profit included something that was not revenue.
+    """
+    if v is None or abs(float(v)) > 1.0:
+        return NA
+    return pct(v, dp)
+
+
+PAYBACK_CAP = 10.1
+
+
+def payback_display(v):
+    """Mirror of payback_display() in generate_stock_pages.py.
+
+    10.1 is the ceiling, not a measurement, on 378 of the 707 published
+    companies.
+    """
+    if v is None:
+        return NA
+    v = float(v)
+    return "More than 10 years" if v >= PAYBACK_CAP else f"{v:.1f} years"
+
+
 def mult(v, dp=1):
     return NA if v is None else f"{float(v):.{dp}f}x"
 
@@ -153,12 +191,20 @@ changes = []          # (page, field, old, new)
 prose_warnings = []   # (page, [figures that moved])
 
 
-def sub_once(html, pattern, repl, page, field, flags=0):
-    """Replace one anchored field and record the change."""
+def sub_once(html, pattern, repl, page, field, flags=0, optional=False):
+    """Replace one anchored field and record the change.
+
+    optional=True for rows the generator drops on purpose. The two history
+    sections omit any row whose figure is an artifact — a company with an
+    unusable median P/E has no P/E rows at all — so their absence is correct
+    and must not be reported as markup drift. Logging it would bury the real
+    NOT FOUND cases in hundreds of false ones.
+    """
     global changes
     m = re.search(pattern, html, flags)
     if not m:
-        changes.append((page, field, "NOT FOUND", "-"))
+        if not optional:
+            changes.append((page, field, "NOT FOUND", "-"))
         return html
     old = m.group("val")
     if old != repl:
@@ -263,6 +309,36 @@ def refresh_page(slug):
             val,
             page,
             label,
+        )
+
+    # 5b. the two history sections. Every row here is optional: the generator
+    # omits rows whose figure is an artifact, and the moat windows are absent
+    # on the three companies that lack the full series.
+    history = [
+        ("Ten years", row.get("moat_10y")),
+        ("Seven years", row.get("moat_7y")),
+        ("Five years", row.get("moat_5y")),
+        ("Three years", row.get("moat_3y")),
+        ("P/E today", pe_display(row.get("pe_ratio"))),
+        ("P/E, median on record", pe_display(row.get("pe_median_10y"))),
+        ("Net margin today", margin_display(row.get("net_margin"))),
+        ("Net margin, best on record", margin_display(row.get("net_margin_max_10y"))),
+        ("Price to book", mult(row.get("pb_ratio"), 2)
+            if row.get("pb_ratio") is not None
+            and 0 < float(row["pb_ratio"]) <= 100 else NA),
+        ("Payback time at current free cash flow",
+            payback_display(row.get("payback_years"))),
+    ]
+    for label, val in history:
+        if val is None:
+            continue
+        html = sub_once(
+            html,
+            r'<tr><td>' + re.escape(label) + r'</td><td class="n">(?P<val>[^<]*)</td></tr>',
+            str(val),
+            page,
+            label,
+            optional=True,
         )
 
     # 6. the score string inside <title>, og: and twitter: descriptions
