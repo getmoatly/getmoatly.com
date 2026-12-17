@@ -167,6 +167,20 @@ def as_of(scored_at):
     return str(scored_at)[:10]
 
 
+MONTHS = ("January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December")
+
+
+def human_date(iso):
+    """Mirror of human_date() in generate_stock_pages.py — keep the two in
+    step. 2026-12-16 -> 16 December 2026."""
+    try:
+        y, m, d = (int(x) for x in str(iso)[:10].split("-"))
+        return f"{d} {MONTHS[m - 1]} {y}"
+    except Exception:
+        return str(iso)
+
+
 def anchors(row):
     """Which of the four price anchors this row is allowed to print."""
     st = row["valuation_state"]
@@ -244,13 +258,23 @@ def refresh_page(slug):
     meta_line = f"{money(row['price_at_scoring'])} &middot; {mcap(row['market_cap'])} market cap &middot; {industry}"
     html = sub_once(html, r'<div class="meta">(?P<val>.*?)</div>', meta_line, page, "meta line")
 
-    # 2. as-of date
+    # 2. updated date, machine-readable and visible. SEO finding g_freshness
+    # split this line into a published date and an updated one; the published
+    # date comes from git via published.json and must not be touched here.
+    iso = as_of(row["scored_at"])
     html = sub_once(
         html,
-        r'(?<=Data as of )(?P<val>\d{4}-\d{2}-\d{2})(?=\.)',
-        as_of(row["scored_at"]),
+        r'<time datetime="(?P<val>\d{4}-\d{2}-\d{2})">Updated',
+        iso,
         page,
-        "as-of date",
+        "updated date (datetime)",
+    )
+    html = sub_once(
+        html,
+        r'<time datetime="\d{4}-\d{2}-\d{2}">Updated (?P<val>[^<]+)</time>',
+        human_date(iso),
+        page,
+        "updated date (visible)",
     )
 
     # 3. score cards
