@@ -292,10 +292,17 @@ def meta_description(r):
 
     Two levers, longest first: the full company name then the trimmed one, and
     three tails from longest to shortest. The first combination that fits 160
-    wins, which keeps the informative tail on 685 pages and only shortens it
+    wins, which keeps the informative tail on most pages and only shortens it
     where the name is long. "Reported financial statements" rather than "ten
     years of" — Reddit, CoreWeave, Arm and the other recent listings have no
     decade to draw on.
+
+    The budget is measured on the ESCAPED string, because that is what is
+    served. "Floor & Decor Holdings Inc-A" is 160 characters as a Python
+    string and 164 in the attribute, since & becomes &amp;. Six pages sat
+    between 161 and 164 on the wire while measuring 157-160 decoded, Arthur
+    J. Gallagher among them. Whether a checker decodes before counting is its
+    business; budgeting on the longer form passes either way.
     """
     t = r["ticker"]
     mo, mg, mos = r.get("moat_score"), r.get("mgmt_score"), r.get("mos_score")
@@ -303,11 +310,14 @@ def meta_description(r):
         core = (f"What is {nm} ({t}) worth? Moat {mo}, management {mg}, "
                 f"margin of safety {mos}.")
         for tail in DESC_TAILS:
-            if len(core + tail) <= 160:
+            if len(esc(core + tail)) <= 160:
                 return core + tail
     core = (f"What is {short_name(r['company_name'])} ({t}) worth? Moat {mo}, "
             f"management {mg}, margin of safety {mos}.")
-    return (core + DESC_TAILS[-1])[:157].rstrip(" ,.") + "."
+    out = core + DESC_TAILS[-1]
+    while len(esc(out)) > 160:
+        out = out[:-1]
+    return out.rstrip(" ,.") + "."
 
 
 def possessive(n):
