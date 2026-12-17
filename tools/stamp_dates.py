@@ -76,14 +76,36 @@ PUBLISHER = {
     "logo": "https://getmoatly.com/android-chrome-512x512.png",
 }
 
-# Organization rather than the Person the finding's patch shows: inventing an
-# author name and an /author/<slug> URL that would 404 is worse markup than a
-# correct Organization credit. Flagged for Tirthal to decide.
-AUTHOR = {
+# SEO finding a_byline: a named person, because "the team" — and by the same
+# logic an Organization — counts as no author. The name comes from the site's
+# own Organization.founder node, not from anywhere else. /author/<slug> does
+# not exist, so the link points at about.html, which is the page explaining
+# who built this and why.
+AUTHOR_NAME = "Tirthal Patel"
+AUTHOR_URL = "https://getmoatly.com/about.html"
+
+AUTHOR_PERSON = {
+    "@type": "Person",
+    "name": AUTHOR_NAME,
+    "url": AUTHOR_URL,
+}
+
+# The privacy policy, terms and deletion instructions are published by the
+# company, not written by a person in the way an article is. Attributing them
+# to an individual would misstate who is legally responsible for them, so they
+# keep the Organization credit and get no visible byline.
+AUTHOR_ORG = {
     "@type": "Organization",
     "name": "Moatly",
     "url": "https://getmoatly.com",
 }
+
+LEGAL = {"privacy.html", "terms.html", "delete-account.html"}
+
+# Where a visible "By <name>" line belongs: the pages that are pieces of
+# writing. index.html is a product home page and the legal pages are covered
+# above.
+BYLINE_PAGES = {"stocks.html", "about.html", "faq.html"}
 
 
 def html_unescape(s):
@@ -160,7 +182,7 @@ def stamp(path, published, modified):
         "dateModified": modified,
         "inLanguage": "en",
         "isAccessibleForFree": True,
-        "author": AUTHOR,
+        "author": AUTHOR_ORG if path in LEGAL else AUTHOR_PERSON,
         "publisher": PUBLISHER,
     }
     ld = json.dumps(node, ensure_ascii=False, separators=(",", ":"))
@@ -185,6 +207,7 @@ def stamp(path, published, modified):
         # Drop any previous dateline first, then place it under the headline
         # as the finding's patch describes, so position is the same on every
         # page rather than depending on what was there before.
+        s = re.sub(r'\s*<p class="asof byline">.*?</p>', "", s, flags=re.S)
         s = re.sub(r'\s*<p class="(?:asof )?(?:updated|dateline)">.*?</p>', "",
                    s, flags=re.S)
         h1 = s.find("</h1>")
@@ -196,6 +219,9 @@ def stamp(path, published, modified):
             anchor = s.find("<h2>")
             if anchor < 0:
                 anchor = s.find("</div>\n<footer")
+        if path in BYLINE_PAGES:
+            line += (f'\n<p class="asof byline">By <a href="/about.html" '
+                     f'rel="author">{AUTHOR_NAME}</a></p>')
         if anchor > 0:
             s = s[:anchor] + "\n" + line + s[anchor:]
     return s, (s != before)

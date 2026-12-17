@@ -64,11 +64,23 @@ PUBLISHER = {
     "logo": "https://getmoatly.com/android-chrome-512x512.png",
 }
 
+# SEO finding a_byline wants a named person, and says "the team" counts as no
+# author at all — so an Organization credit fails it. The name is not invented:
+# index.html's Organization already declares founder "Tirthal Patel". The url
+# points at /about.html because no /author/<slug> page exists and linking a
+# byline to a 404 is worse than linking it to the page that explains who built
+# the site. A dedicated author page is flagged for Tirthal.
+AUTHOR_NAME = "Tirthal Patel"
+AUTHOR_URL = "https://getmoatly.com/about.html"
+
 AUTHOR = {
-    "@type": "Organization",
-    "name": "Moatly",
-    "url": "https://getmoatly.com",
+    "@type": "Person",
+    "name": AUTHOR_NAME,
+    "url": AUTHOR_URL,
 }
+
+BYLINE = (f'<p class="asof byline">By <a href="/about.html" rel="author">'
+          f'{AUTHOR_NAME}</a></p>')
 
 
 def load_published():
@@ -902,6 +914,7 @@ analytics.init({{
 <h1>{esc(name)} <em>({esc(t)})</em> — what is it worth?</h1>
 <div class="meta">{money(r.get('price_at_scoring'))} &middot; {cap(r.get('market_cap'))} market cap &middot; {esc(r.get('industry') or '')}</div>
 <div class="asof dateline">Scored from reported financial statements. Published <time datetime="{pub}">{human_date(pub)}</time>. <time datetime="{asof}">Updated {human_date(asof)}</time>.</div>
+{BYLINE}
 <p class="answer">{answer_sentence(r)}</p>
 <div class="scores">
 <div class="sc"><div class="sc-l">Moat</div><div class="sc-v{score_class(mo)}">{mo}</div><div class="sc-n">Durability of advantage</div></div>
