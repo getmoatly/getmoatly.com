@@ -875,7 +875,7 @@ analytics.init({{
 <div class="crumb"><a href="/index.html">Moatly</a> / <a href="/stocks.html">Stocks</a> / {esc(t)}</div>
 <h1>{esc(name)} <em>({esc(t)})</em> — what is it worth?</h1>
 <div class="meta">{money(r.get('price_at_scoring'))} &middot; {cap(r.get('market_cap'))} market cap &middot; {esc(r.get('industry') or '')}</div>
-<div class="asof">Scored from reported financial statements. Published {human_date(pub)}. <time datetime="{asof}">Updated {human_date(asof)}</time>.</div>
+<div class="asof dateline">Scored from reported financial statements. Published <time datetime="{pub}">{human_date(pub)}</time>. <time datetime="{asof}">Updated {human_date(asof)}</time>.</div>
 <p class="answer">{answer_sentence(r)}</p>
 <div class="scores">
 <div class="sc"><div class="sc-l">Moat</div><div class="sc-v{score_class(mo)}">{mo}</div><div class="sc-n">Durability of advantage</div></div>

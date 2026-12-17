@@ -42,10 +42,14 @@ ROOT_PAGES = [
     "privacy.html", "terms.html", "delete-account.html",
 ]
 
-# Where a visible "Updated" line belongs. On a legal page and on the stock
-# hub a reader has a real reason to want the date; on the home page it reads
-# as clutter, so those get the markup only.
-VISIBLE = {"stocks.html", "privacy.html", "terms.html", "delete-account.html"}
+# Where a visible dateline belongs. SEO finding g_dates wants the publication
+# date on the page, not only in markup, so about.html and faq.html joined the
+# legal pages and the stock hub. index.html is deliberately out: it is a
+# product home page rather than a dated article, and "Published 7 May 2026"
+# under the hero reads as staleness rather than provenance. Add it here if
+# the audit disagrees — one line, no other change needed.
+VISIBLE = {"stocks.html", "about.html", "faq.html",
+           "privacy.html", "terms.html", "delete-account.html"}
 
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December")
@@ -119,18 +123,28 @@ def stamp(path, published, modified):
         # .asof already exists in stock.css at 13px muted and every one of
         # these pages loads it, so the date matches the stock pages without
         # adding a rule. .updated is just the hook for replacing it in place.
-        line = (f'<p class="asof updated"><time datetime="{modified}">Updated '
-                f'{human(modified)}</time></p>')
-        if 'class="asof updated"' in s or 'class="updated"' in s:
-            s = re.sub(r'<p class="(?:asof )?updated">.*?</p>', line, s,
-                       count=1, flags=re.S)
+        # Both dates in <time>, publication first — g_dates scores the
+        # publication date specifically, and on these pages it is the older
+        # and more informative of the two.
+        line = (f'<p class="asof dateline">'
+                f'Published <time datetime="{published}">{human(published)}</time>. '
+                f'<time datetime="{modified}">Updated {human(modified)}</time>.</p>')
+        # Drop any previous dateline first, then place it under the headline
+        # as the finding's patch describes, so position is the same on every
+        # page rather than depending on what was there before.
+        s = re.sub(r'\s*<p class="(?:asof )?(?:updated|dateline)">.*?</p>', "",
+                   s, flags=re.S)
+        h1 = s.find("</h1>")
+        if h1 >= 0:
+            anchor = h1 + len("</h1>")
         else:
-            # before the first <h2> so write_index's splice cannot eat it
+            # faq.html is the only page without an <h2>; everything else can
+            # fall back to one, and it stays ahead of write_index's splice.
             anchor = s.find("<h2>")
             if anchor < 0:
                 anchor = s.find("</div>\n<footer")
-            if anchor > 0:
-                s = s[:anchor] + line + "\n" + s[anchor:]
+        if anchor > 0:
+            s = s[:anchor] + "\n" + line + s[anchor:]
     return s, (s != before)
 
 
