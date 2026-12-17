@@ -49,6 +49,28 @@ ROOT = os.path.dirname(HERE)
 DRY = "--dry-run" in sys.argv
 OVERWRITE = "--overwrite" in sys.argv
 
+# Shared by every JSON-LD block the site emits — SEO finding
+# g_structured_data. publisher.logo is what a rich result needs and the bare
+# {name} we had before does not supply.
+#
+# author is the Organization rather than a Person. The finding's example patch
+# wants a Person with a /author/<slug> profile URL; inventing a name and a URL
+# that would 404 is worse than a correct Organization credit, so that one is
+# flagged for Tirthal rather than guessed at.
+PUBLISHER = {
+    "@type": "Organization",
+    "name": "Moatly",
+    "url": "https://getmoatly.com",
+    "logo": "https://getmoatly.com/android-chrome-512x512.png",
+}
+
+AUTHOR = {
+    "@type": "Organization",
+    "name": "Moatly",
+    "url": "https://getmoatly.com",
+}
+
+
 def load_published():
     """
     First-published date per page, recovered from git history — SEO finding
@@ -801,15 +823,19 @@ def build_page(r, rows):
     ld = json.dumps({
         "@context": "https://schema.org",
         "@type": "Article",
+        # headline has to equal the page title, per SEO finding
+        # g_structured_data — page_title() is the single source for both.
         "headline": title,
         "description": desc,
         "url": f"https://getmoatly.com/stock/{slug}/",
+        "mainEntityOfPage": f"https://getmoatly.com/stock/{slug}/",
+        "image": "https://getmoatly.com/og-image.png",
         "datePublished": pub,
         "dateModified": asof,
         "inLanguage": "en",
         "isAccessibleForFree": True,
-        "author": {"@type": "Organization", "name": "Moatly"},
-        "publisher": {"@type": "Organization", "name": "Moatly"},
+        "author": AUTHOR,
+        "publisher": PUBLISHER,
         "about": {"@type": "Corporation", "name": name, "tickerSymbol": t},
     }, ensure_ascii=False, separators=(",", ":"))
 

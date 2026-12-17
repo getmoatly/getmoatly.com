@@ -54,6 +54,42 @@ VISIBLE = {"stocks.html", "about.html", "faq.html",
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December")
 
+# The most specific accurate type for each page. stocks.html is a directory of
+# 707 companies, not a blog post — the finding's example patch suggests
+# BlogPosting for it, but CollectionPage is what the page actually is and
+# schema.org has the better word for it. faq.html keeps its own FAQPage block
+# alongside this one.
+PAGE_TYPES = {
+    "index.html": "WebPage",
+    "stocks.html": "CollectionPage",
+    "about.html": "AboutPage",
+    "faq.html": "WebPage",
+    "privacy.html": "WebPage",
+    "terms.html": "WebPage",
+    "delete-account.html": "WebPage",
+}
+
+PUBLISHER = {
+    "@type": "Organization",
+    "name": "Moatly",
+    "url": "https://getmoatly.com",
+    "logo": "https://getmoatly.com/android-chrome-512x512.png",
+}
+
+# Organization rather than the Person the finding's patch shows: inventing an
+# author name and an /author/<slug> URL that would 404 is worse markup than a
+# correct Organization credit. Flagged for Tirthal to decide.
+AUTHOR = {
+    "@type": "Organization",
+    "name": "Moatly",
+    "url": "https://getmoatly.com",
+}
+
+
+def html_unescape(s):
+    import html as _h
+    return _h.unescape(s)
+
 
 def git(*args):
     return subprocess.run(["git", "-C", ROOT, *args],
@@ -102,15 +138,32 @@ def stamp(path, published, modified):
         s = f.read()
     before = s
 
-    ld = json.dumps({
+    # SEO finding g_structured_data: a bare WebPage with two dates tells a
+    # crawler almost nothing. Each page now declares what it actually is, and
+    # headline/description are read out of the page so the markup cannot
+    # drift from the <title> and <meta> the other findings maintain.
+    url = f"https://getmoatly.com/{'' if path == 'index.html' else path}"
+    tm = re.search(r"<title>(.*?)</title>", s, re.S)
+    dm = re.search(r'<meta name="description" content="(.*?)">', s, re.S)
+    title = html_unescape(tm.group(1).strip()) if tm else ""
+    desc = html_unescape(dm.group(1).strip()) if dm else ""
+    node = {
         "@context": "https://schema.org",
-        "@type": "WebPage",
-        "url": f"https://getmoatly.com/{'' if path == 'index.html' else path}",
+        "@type": PAGE_TYPES.get(path, "WebPage"),
+        "name": title,
+        "headline": title,
+        "description": desc,
+        "url": url,
+        "mainEntityOfPage": url,
+        "image": "https://getmoatly.com/og-image.png",
         "datePublished": published,
         "dateModified": modified,
         "inLanguage": "en",
-        "publisher": {"@type": "Organization", "name": "Moatly"},
-    }, ensure_ascii=False, separators=(",", ":"))
+        "isAccessibleForFree": True,
+        "author": AUTHOR,
+        "publisher": PUBLISHER,
+    }
+    ld = json.dumps(node, ensure_ascii=False, separators=(",", ":"))
     block = f'<script type="application/ld+json" id="freshness">{ld}</script>'
 
     if 'id="freshness"' in s:
