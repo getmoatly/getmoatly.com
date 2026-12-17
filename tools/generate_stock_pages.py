@@ -83,6 +83,64 @@ BYLINE = (f'<p class="asof byline">By <a href="/about.html" rel="author">'
           f'{AUTHOR_NAME}</a></p>')
 
 
+FMP_URL = "https://site.financialmodelingprep.com/developer/docs"
+EDGAR = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany"
+         "&ticker={t}&type=10-K&dateb=&owner=include&count=40")
+
+
+def load_source_skips():
+    """
+    Tickers whose EDGAR lookup returns no match, so the link is suppressed.
+
+    SEO finding a_external_sources is explicit that a dead source is worse
+    than none, and scores.json carries no CIK or exchange, so the only lookup
+    available is by ticker. That fails for unsponsored ADRs and some foreign
+    issuers — Roche, LVMH and Constellation Software do not file with the SEC
+    at all. tools/check_sources.py probes every URL and writes the list; until
+    it has been run the file is absent and every page gets the link.
+    """
+    path = os.path.join(HERE, "source_skips.json")
+    if not os.path.exists(path):
+        return set()
+    with open(path) as f:
+        return set(json.load(f).get("no_edgar", []))
+
+
+SKIPS = None
+
+
+def sources_block(r):
+    """
+    Two independent primary sources: the filings the figures are derived from,
+    and the vendor that supplies them. Both are named for what they are rather
+    than decorating the page — the pipeline really is SEC filings aggregated
+    by Financial Modeling Prep, and saying so is the honest version of a
+    citation.
+    """
+    global SKIPS
+    if SKIPS is None:
+        SKIPS = load_source_skips()
+    t = r["ticker"]
+    nm = short_name(r["company_name"])
+    links = []
+    if t not in SKIPS:
+        links.append(
+            f'<li><a href="{EDGAR.format(t=esc(t))}" rel="nofollow noopener" '
+            f'target="_blank">Annual reports filed by {esc(nm)} with the '
+            f'US Securities and Exchange Commission</a> &mdash; the 10-K '
+            f'filings every figure on this page is derived from.</li>')
+    links.append(
+        f'<li><a href="{FMP_URL}" rel="nofollow noopener" target="_blank">'
+        f'Financial Modeling Prep</a> &mdash; the data provider that parses '
+        f'those filings into the statement figures Moatly scores.</li>')
+    return (
+        "\n<h2>Where do these numbers come from?</h2>\n"
+        f"<p>Every figure on this page traces to {esc(nm)}&#x27;s own reported "
+        f"financial statements rather than to an estimate or a price target. "
+        f"The two sources below are where to check them.</p>\n"
+        "<ul class=\"sources\">\n" + "\n".join(links) + "\n</ul>\n")
+
+
 def load_published():
     """
     First-published date per page, recovered from git history — SEO finding
@@ -960,7 +1018,7 @@ analytics.init({{
 <p>Subscribe to our Substack for deeper insights on value plays.</p>
 <a class="btn" href="{SUBSTACK}">Subscribe free</a>
 </div>
-<h2>Can I change these assumptions?</h2>
+{sources_block(r)}<h2>Can I change these assumptions?</h2>
 <p>Every number above is built on assumptions that can be changed. In Moatly you can move the growth rate, the exit multiple and the margin of safety and watch every figure recalculate, so you are testing your own view of {esc(name)} rather than accepting ours.</p>
 <p>{STORE_CTA}</p>
 <div class="disc">Not investment advice. Estimates only, built on stated assumptions that could be wrong. Figures are drawn from reported financial statements and were current as of the date shown. Do your own research.</div>
@@ -1024,6 +1082,28 @@ def write_index(rows):
                        f'<b>{esc(r["ticker"])}</b>'
                        f'<span>Moat {r.get("moat_score")}</span></a>')
         out.append("</div>")
+
+    # SEO finding a_external_sources. This has to be emitted inside the block
+    # write_index rewrites: an <h2> placed above the sector headings would
+    # become the splice anchor on the next run and take the whole page with it.
+    out.append("<h2>Where do these scores come from?</h2>")
+    out.append(
+        f"<p>Every score on this page is derived from companies&#x27; own "
+        f"reported financial statements, not from analyst estimates or price "
+        f"targets. The two sources below are where to check the underlying "
+        f"figures for any of the {len(rows)} companies listed.</p>")
+    out.append('<ul class="sources">')
+    out.append(
+        '<li><a href="https://www.sec.gov/edgar/searchedgar/companysearch" '
+        'rel="nofollow noopener" target="_blank">EDGAR, the US Securities and '
+        'Exchange Commission filings database</a> &mdash; the 10-K and 10-Q '
+        'filings behind every figure Moatly scores.</li>')
+    out.append(
+        f'<li><a href="{FMP_URL}" rel="nofollow noopener" target="_blank">'
+        f'Financial Modeling Prep</a> &mdash; the data provider that parses '
+        f'those filings into the statement figures Moatly reads.</li>')
+    out.append("</ul>")
+
     block = "\n".join(out)
 
     # Replace everything between the intro paragraph and the footer.
